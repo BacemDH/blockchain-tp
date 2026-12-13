@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Labo Blockchain — simulation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-sha256/0.9.0/sha256.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#faf7f2;--card:#fff;--tx:#18202f;--line:#ddd3c2;--ac:#b35f00;--ok:#137a43;--ko:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b0f19;--card:#141b2a;--tx:#eef1f7;--line:#2a3348;--ac:#ffa32b;--ok:#4ade80;--ko:#ff6b6b}}
+body{margin:0 auto;max-width:860px;padding:24px 16px;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif}
+h1,h2{color:var(--ac)}
+section,.bloc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+input,select,button{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+input{width:100%;box-sizing:border-box}
+button{cursor:pointer;border-color:var(--ac);margin:8px 8px 0 0}
+code{display:block;word-break:break-all;margin:8px 0;font-size:14px}
+.ok{border-color:var(--ok)}.ko{border-color:var(--ko)}
+</style></head><body>
+<h1>₿ Labo Blockchain</h1>
+<p>Simulation des scripts du TP, avec un vrai SHA-256.</p>
+<section><h2>1. Empreinte</h2><input id="msg" value="hello world"><code id="h"></code></section>
+<section><h2>2. Preuve de travail</h2><p>Mine le message ci-dessus.</p>
+<label>Zéros : <select id="z"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+<button id="go">Miner</button><code id="res"></code></section>
+<section><h2>3. Mini-chaîne</h2><p>Modifie une donnée, puis re-mine les blocs un par un.</p><div id="chaine"></div></section>
+<section><h2>4. Bloc genesis</h2><button id="gen">Recalculer</button><code id="g"></code></section>
+<script>
+const $=id=>document.getElementById(id);
+const octets=s=>Array.from(new TextEncoder().encode(s));
+const le=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+const inverse=a=>a.slice().reverse().map(x=>x.toString(16).padStart(2,"0")).join("");
+const maj=()=>$("h").textContent=sha256($("msg").value);
+$("msg").oninput=maj;maj();
+$("go").onclick=()=>{
+  const m=octets($("msg").value),p="0".repeat(+$("z").value),t=Date.now();
+  let n=0;$("go").disabled=true;
+  (function tour(){
+    for(let i=0;i<20000;i++,n++){
+      const h=inverse(sha256.array(m.concat(le(n))));
+      if(h.startsWith(p)){$("res").textContent=`nonce ${n} · ${Date.now()-t} ms · ${h}`;$("go").disabled=false;return}
+    }
+    $("res").textContent=`recherche… ${n} essais`;setTimeout(tour);
+  })();
+};
+const calc=b=>sha256(b.index+b.previous+b.data+b.nonce);
+const miner=b=>{while(!calc(b).startsWith("000"))b.nonce++;b.hash=calc(b)};
+const chaine=[];
+["genesis","Alice paie Bob 5","Bob paie Chloe 2"].forEach((data,index)=>{
+  const b={index,data,nonce:0,previous:index?chaine[index-1].hash:"0".repeat(64)};miner(b);chaine.push(b)});
+const vues=chaine.map((b,i)=>{
+  const d=document.createElement("div");d.className="bloc";
+  d.innerHTML=`<b>Bloc ${i}</b> <span></span><input aria-label="Données du bloc ${i}"><code></code><button>Re-miner</button>`;
+  const inp=d.querySelector("input");inp.value=b.data;
+  inp.oninput=()=>{b.data=inp.value;afficher()};
+  d.querySelector("button").onclick=()=>{if(i)b.previous=chaine[i-1].hash;b.nonce=0;miner(b);afficher()};
+  $("chaine").append(d);return d});
+function afficher(){
+  let avant=true;
+  chaine.forEach((b,i)=>{
+    const h=calc(b),lien=!i||b.previous===chaine[i-1].hash;
+    const ok=avant&&lien&&h===b.hash&&h.startsWith("000");avant=ok;
+    vues[i].className="bloc "+(ok?"ok":"ko");
+    vues[i].querySelector("span").textContent=ok?"✔ valide":"✘ invalide";
+    vues[i].querySelector("code").textContent=`précédent : ${b.previous}\nnonce : ${b.nonce} · hash : ${h}`;
+    vues[i].querySelector("code").style.whiteSpace="pre-wrap";
+  });
+}
+afficher();
+const hex=s=>s.match(/../g).map(x=>parseInt(x,16)).reverse();
+$("gen").onclick=()=>{
+  const entete=[].concat(le(1),hex("0".repeat(64)),hex("4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b"),le(1231006505),le(0x1d00ffff),le(2083236893));
+  $("g").textContent=inverse(sha256.array(sha256.array(entete)));
+};
+</script></body></html>
