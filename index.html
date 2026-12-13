@@ -801,7 +801,7 @@
           <div>
             <h2>Mini-chaîne</h2>
             <p class="module-description">
-              Modifie une donnée, puis re-mine les blocs un par un.
+              Remplace 250 par 2500 dans le bloc 1, puis re-mine les blocs 1 à 3, dans l’ordre.
             </p>
           </div>
         </div>
@@ -906,27 +906,36 @@
         data: "Bloc genesis",
         previousHash:
           "0000000000000000000000000000000000000000000000000000000000000000",
-        nonce: 738,
+        nonce: 5725,
         hash:
-          "0007225191e7aa0e4642d72bfa136a3572e2674793e3137eea0b9994949b6fce"
+          "000caf170ccb888ecca703bff18c4b3a13d97972047c8af87f39b9934098d297"
       },
       {
         index: 1,
-        data: "Transaction 1",
+        data: "Alice paie 250 à Bob",
         previousHash:
-          "0007225191e7aa0e4642d72bfa136a3572e2674793e3137eea0b9994949b6fce",
-        nonce: 3288,
+          "000caf170ccb888ecca703bff18c4b3a13d97972047c8af87f39b9934098d297",
+        nonce: 683,
         hash:
-          "000671382d6ef3c3eb11c663f2922771f60e41f783bdb6fe1d1aa61584e4269b"
+          "0004bb9eb0065660605253b8572d7cfdc6846071b0b1087eb8cf4989fc81ce0b"
       },
       {
         index: 2,
-        data: "Transaction 2",
+        data: "Bob paie 30 à Carole",
         previousHash:
-          "000671382d6ef3c3eb11c663f2922771f60e41f783bdb6fe1d1aa61584e4269b",
-        nonce: 5214,
+          "0004bb9eb0065660605253b8572d7cfdc6846071b0b1087eb8cf4989fc81ce0b",
+        nonce: 5807,
         hash:
-          "00012067a22351943f882ad459f534481dc5d4153011d0625ad5f9b4b145f31e"
+          "0007ec24019be90e310af3f574b66b1a81d2874cc2594529bafc2103fabf0dc8"
+      },
+      {
+        index: 3,
+        data: "Alice paie 15 à Carole",
+        previousHash:
+          "0007ec24019be90e310af3f574b66b1a81d2874cc2594529bafc2103fabf0dc8",
+        nonce: 3599,
+        hash:
+          "0002664c33b1e8272463f9b6d507f7c4bd72cecf14b15af656dd50d08fd96ed9"
       }
     ];
 
